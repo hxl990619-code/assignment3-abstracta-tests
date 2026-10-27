@@ -1,0 +1,94 @@
+name: Abstracta Selenium - 18 live scenarios
+
+'on':
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: abstracta-selenium-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  selenium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      SE_AVOID_STATS: 'true'
+      SE_AVOID_BROWSER_DOWNLOAD: 'true'
+      SE_CACHE_PATH: ${{ runner.temp }}/selenium-cache
+    steps:
+      - name: Check out selected revision
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Prepare log directory
+        shell: bash
+        run: mkdir -p logs
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install declared dependencies
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pip install --requirement requirements.txt 2>&1 | tee logs/install.log
+
+      - name: Check offline logic (28 tests, no website result)
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -p test_offline.py -v 2>&1 | tee logs/offline-tests.log
+
+      - name: Record browser and run identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          task_driver_path="$(command -v chromedriver || true)"
+          if [[ -z "$task_driver_path" && -n "${CHROMEWEBDRIVER:-}" ]]; then
+            task_driver_path="${CHROMEWEBDRIVER}/chromedriver"
+          fi
+          test -x "$task_driver_path"
+          printf 'CHROMEDRIVER=%s\n' "$task_driver_path" >> "$GITHUB_ENV"
+          {
+            python --version
+            google-chrome --version
+            "$task_driver_path" --version
+            printf 'Repository: %s\nCommit: %s\nRun: %s\nAttempt: %s\n' "$GITHUB_REPOSITORY" "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          } 2>&1 | tee logs/environment.log
+
+      - name: Run all 18 live Selenium scenarios
+        timeout-minutes: 17
+        shell: bash
+        run: |
+          set +e
+          python -u run_tests.py --member all --output "results/live-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" 2>&1 | tee logs/selenium.log
+          task_pipeline_status=("${PIPESTATUS[@]}")
+          set -e
+          task_test_exit="${task_pipeline_status[0]}"
+          task_log_exit="${task_pipeline_status[1]}"
+          printf '%s\n' "$task_test_exit" > logs/selenium-exit-code.txt
+          if [[ "$task_log_exit" != '0' ]]; then
+            exit "$task_log_exit"
+          fi
+          exit "$task_test_exit"
+
+      - name: Upload this run's evidence and application logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: abstracta-live-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            results/
+            logs/
+          if-no-files-found: error
+          include-hidden-files: false
+          retention-days: 14
+          compression-level: 6
