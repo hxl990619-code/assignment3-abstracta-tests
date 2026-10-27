@@ -1,0 +1,2 @@
+selenium==4.35.0
+tzdata>=2025.2
