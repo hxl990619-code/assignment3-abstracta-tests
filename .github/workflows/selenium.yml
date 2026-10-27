@@ -19,7 +19,6 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       SE_AVOID_STATS: 'true'
       SE_AVOID_BROWSER_DOWNLOAD: 'true'
-      SE_CACHE_PATH: ${{ runner.temp }}/selenium-cache
     steps:
       - name: Check out selected revision
         uses: actions/checkout@v7.0.1
@@ -66,6 +65,8 @@ jobs:
 
       - name: Run all 18 live Selenium scenarios
         timeout-minutes: 17
+        env:
+          SE_CACHE_PATH: ${{ runner.temp }}/selenium-cache
         shell: bash
         run: |
           set +e
