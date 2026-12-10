@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#050711">
+  <title>像素机甲：钢铁对决</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="cabinet" aria-label="像素机甲：钢铁对决 街机">
+    <header class="cabinet__bar">
+      <span class="cabinet__tag"><i class="led"></i> PX-07 ARCADE SYSTEM</span>
+      <span class="cabinet__title">NEON DISTRICT // 07</span>
+      <span class="cabinet__tag cabinet__tag--right">60 FPS <i class="led led--red"></i></span>
+    </header>
+
+    <section class="screen">
+      <canvas id="game" width="480" height="270" aria-label="像素机甲对战游戏画面">
+        你的浏览器不支持 Canvas，请使用现代浏览器打开。
+      </canvas>
+      <div class="screen__glass"></div>
+      <div class="screen__scanlines"></div>
+      <div class="screen__vignette"></div>
+
+      <div class="overlay overlay--title" id="titleScreen">
+        <div class="title__eyebrow"><span></span> ARCADE COMBAT SYSTEM <span></span></div>
+        <h1 class="title__logo">
+          <span class="title__pixel">PIXEL MECH</span>
+          <span class="title__cn">钢铁对决</span>
+        </h1>
+        <p class="title__sub">MECH DUEL ARENA</p>
+        <p class="title__copy">双机格斗 · 三局两胜 · 程序化复古像素视效</p>
+
+        <div class="mode-list">
+          <button class="mode-btn" data-mode="cpu" type="button">
+            <span class="mode-btn__index">01</span>
+            <span class="mode-btn__text"><strong>单人对战 CPU</strong><small>挑战 MK-II 战斗 AI</small></span>
+            <span class="mode-btn__arrow">▶</span>
+          </button>
+          <button class="mode-btn" data-mode="pvp" type="button">
+            <span class="mode-btn__index">02</span>
+            <span class="mode-btn__text"><strong>本地双人对战</strong><small>同屏 1P vs 2P</small></span>
+            <span class="mode-btn__arrow">▶</span>
+          </button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="controls">
+            <b><i class="swatch swatch--cyan"></i>P1 天穹</b>
+            <span><kbd>A</kbd><kbd>D</kbd> 移动 · <kbd>W</kbd> 跳跃 · <kbd>S</kbd> 防御</span>
+            <span><kbd>F</kbd> 光刃 · <kbd>G</kbd> 等离子炮</span>
+          </div>
+          <div class="controls">
+            <b><i class="swatch swatch--red"></i>P2 赤核</b>
+            <span><kbd>←</kbd><kbd>→</kbd> 移动 · <kbd>↑</kbd> 跳跃 · <kbd>↓</kbd> 防御</span>
+            <span><kbd>J</kbd> 光刃 · <kbd>K</kbd> 等离子炮</span>
+          </div>
+        </div>
+        <div class="micro-hint">ENTER 开始单人模式 · M 静音 · P / ESC 暂停</div>
+      </div>
+
+      <div class="overlay overlay--result hidden" id="resultScreen">
+        <div class="result__kicker">MATCH COMPLETE</div>
+        <h2 class="result__title" id="resultTitle">P1 WINS</h2>
+        <div class="result__score" id="resultScore">2 : 1</div>
+        <p class="result__note" id="resultNote">钢铁会冷却，胜负不会。</p>
+        <div class="result__actions">
+          <button id="rematchBtn" type="button">再战一局</button>
+          <button id="titleBtn" class="btn-secondary" type="button">返回标题</button>
+        </div>
+      </div>
+
+      <div class="overlay overlay--pause hidden" id="pauseScreen">
+        <div class="pause__text">PAUSED</div>
+        <p>按 P / ESC 继续战斗</p>
+      </div>
+    </section>
+
+    <footer class="cabinet__bar cabinet__bar--bottom">
+      <span class="cabinet__tag"><i class="led"></i> SYSTEM READY</span>
+      <span class="cabinet__hint">BEST OF 3 · 60 SEC</span>
+      <span class="cabinet__actions">
+        <button id="soundBtn" type="button" aria-pressed="true">SOUND: ON</button>
+        <button id="fullscreenBtn" type="button">FULLSCREEN</button>
+      </span>
+    </footer>
+  </main>
+
+  <div class="page-noise" aria-hidden="true"></div>
+  <script src="./game.js"></script>
+</body>
+</html>
